@@ -1,10 +1,6 @@
 # Model Distillation for Generalized Standard Materials
 
 <p align="center">
-  <strong>Uncertainty-aware discovery of incompressible constitutive models through response-space model distillation</strong>
-</p>
-
-<p align="center">
   <a href="https://github.com/Atharvapotnis/model-distillation-gsm/actions/workflows/ci.yml"><img src="https://github.com/Atharvapotnis/model-distillation-gsm/actions/workflows/ci.yml/badge.svg" alt="Continuous integration"></a>
   <img src="https://img.shields.io/badge/Python-3.10-3776AB.svg?logo=python&amp;logoColor=white" alt="Python 3.10">
   <img src="https://img.shields.io/badge/CUDA-float64-76B900.svg?logo=nvidia&amp;logoColor=white" alt="CUDA float64">

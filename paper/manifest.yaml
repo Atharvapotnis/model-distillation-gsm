@@ -1,0 +1,82 @@
+schema_version: 1
+package: model-distillation-gsm
+paper_source: main_jorge_new_plan.tex
+protocol: incompressible_T1_T5_nine_curves
+environment:
+  container: .devcontainer/container.def
+  pinned_cuda_dependencies: requirements/paper.txt
+  pinned_cpu_ci_dependencies: requirements/cpu-ci.txt
+  continuous_integration: .github/workflows/ci.yml
+
+method:
+  measurement_grid: spline_gradient_adaptive
+  observation_noise_streams: independent_seedsequence_stream_per_curve
+  gp_conditioning_fraction: 0.70
+  gp_query_fraction: 1.0
+  nf_query_fraction: 1.0
+  deterministic_features: full_positive_VEVP_F3
+  deterministic_calibration:
+    optimizer: scipy_least_squares_trf
+    coordinates: unbounded_log_parameters
+    residual_scale: observed_rms_per_curve
+    starts: 8
+  gp:
+    models: 9
+    mean: zero
+    kernel: ARD_RBF
+    inference: exact_marginal_likelihood_point_estimation
+    posterior: latent
+    sampling: online_fresh_each_iteration
+  distillation:
+    function_samples: 512
+    critics: 9
+    curve_aggregation: equal
+    normalization: pointwise
+    iterations: 20000
+    flow_optimizer: RMSprop
+    flow_learning_rate: 0.0005
+    flow_learning_rate_decay: 0.9999
+    critic_optimizer: AdamW
+    critic_learning_rate: 0.0001
+    critic_betas: [0.0, 0.9]
+  sobol:
+    index: total_order
+    aggregation: physical_time_then_equal_curve
+    threshold: 0.002
+
+studies:
+  vevp_fixedtruth_50seeds:
+    config: configs/studies/vevp_fixedtruth_50seeds.yaml
+    task_generator: scripts/generate_study_design.py
+    launcher: slurm/submit_vevp_50seeds.sh
+    aggregator: scripts/aggregate_study.py
+    trials: 50
+  model_discovery_4x10:
+    config: configs/studies/model_discovery_4x10.yaml
+    task_generator: scripts/generate_study_design.py
+    launcher: slurm/submit_model_discovery_4x10.sh
+    aggregator: scripts/aggregate_study.py
+    truth_classes: [E, VE, EVP, VEEP]
+    trials_per_truth: 10
+
+entry_points:
+  measurement_grid: scripts/build_measurement_dataset.py
+  calibration_f3: scripts/build_calibrated_f3.py
+  full_pipeline: scripts/run_full_pipeline.py
+  parameter_marginals: scripts/plot_parameter_marginals.py
+  measurement_grid_plot: scripts/plot_measurement_grid.py
+  sobol: scripts/run_sobol_stage.py
+  repeated_study_task: scripts/run_study_task.py
+  repeated_study_aggregate: scripts/aggregate_study.py
+
+production:
+  config: configs/production/vevp_balanced_reference.yaml
+  smoke_launcher: slurm/run_cuda_smoke.slurm
+  production_launcher: slurm/run_vevp_balanced_production.slurm
+
+run_outputs:
+  measurement_grid: 01_measurement_grid
+  calibration_f3: 02_calibration_f3
+  distillation: 03_distillation
+  sobol: 04_sobol
+  manifest: run_manifest.json

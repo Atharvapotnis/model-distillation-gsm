@@ -1,0 +1,44 @@
+name: continuous-integration
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements/cpu-ci.txt
+      - name: Install pinned environment
+        run: |
+          python -m pip install pip==23.3.2 setuptools==68.2.2
+          python -m pip install torch==2.1.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements/cpu-ci.txt
+          python -m pip install --no-deps -e .
+      - name: Compile and test
+        run: |
+          python -m compileall -q src scripts tests
+          pytest
+      - name: Validate shell launchers
+        run: |
+          for script in scripts/*.sh slurm/*.sh slurm/*.slurm; do bash -n "$script"; done
+      - name: Validate repeated-study designs
+        run: |
+          python scripts/generate_study_design.py --config configs/studies/vevp_fixedtruth_50seeds.yaml --output-dir /tmp/vevp-study
+          python scripts/generate_study_design.py --config configs/studies/model_discovery_4x10.yaml --output-dir /tmp/discovery-study
+          test "$(find /tmp/vevp-study/tasks -name 'task_*.json' | wc -l)" -eq 50
+          test "$(find /tmp/discovery-study/tasks -name 'task_*.json' | wc -l)" -eq 40
+          python scripts/aggregate_study.py --study-dir /tmp/vevp-study
+          python scripts/aggregate_study.py --study-dir /tmp/discovery-study
+      - name: Enforce measurement-grid terminology
+        run: |
+          if grep -R -n -E 'response[_ -]grid|response_indices|response_points' src scripts configs paper README.md tests; then
+            echo 'Old response-grid terminology remains.' >&2
+            exit 1
+          fi

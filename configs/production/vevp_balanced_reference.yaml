@@ -1,0 +1,53 @@
+schema_version: 1
+name: vevp_balanced_reference_online_f3_f64_optcorrect_v2
+truth_class: VEVP
+truth:
+  G: 0.7
+  G_mw_0: 0.28
+  g_mw_0: 80.0
+  sigma_y: 0.035
+  H_iso: 0.1
+  H_kin: 0.16
+  eta_p: 0.3
+measurement_grid:
+  config: ../measurement_grid/spline_adaptive.yaml
+seeds:
+  observation: 1729
+  calibration: 1729
+  gp: 1729
+  nf: 1729
+calibration:
+  candidate: full_positive_VEVP
+  starts: 8
+  max_nfev: 800
+  require_success: true
+gp:
+  curves: 9
+  mean: zero
+  kernel: ARD_RBF
+  inference: exact_marginal_likelihood_point_estimation
+  starts: 5
+  iterations: 250
+  posterior: latent
+  sampling: online_fresh_each_iteration
+distillation:
+  iterations: 20000
+  function_samples: 512
+  critics: 9
+  flow_optimizer: RMSprop
+  flow_learning_rate: 0.0005
+  flow_learning_rate_decay: 0.9999
+  critic_optimizer: AdamW
+  critic_learning_rate: 0.0001
+  critic_betas: [0.0, 0.9]
+  curve_aggregation: equal
+  normalization: pointwise
+  normalization_samples: 32768
+  checkpoint_interval: 1000
+  checkpoint_parameter_samples: 8192
+  print_interval: 100
+runtime:
+  device: cuda
+  dtype: float64
+  compile: true
+  cuda_graph_capture: false

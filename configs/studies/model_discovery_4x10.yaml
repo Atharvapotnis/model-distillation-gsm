@@ -1,0 +1,61 @@
+schema_version: 2
+name: model_discovery_4x10
+study_kind: model_discovery_full_sobol_reduced
+truth_classes: [E, VE, EVP, VEEP]
+full_candidate_class: VEVP
+trials_per_truth: 10
+workers: 4
+reduced_candidates:
+  E: E
+  VE: VE
+  EVP: EVP
+  VEEP: VEEP
+# This paper case follows the recorded mechanics-informed intermediate model.
+reduced_overrides:
+  - truth_class: VEEP
+    trial_index: 0
+    candidate_class: VEVP_NO_ETA
+measurement_grid:
+  selector: spline_adaptive
+  config: ../measurement_grid/spline_adaptive.yaml
+coordinate_partition:
+  gp_observation_fraction: 0.70
+  split: deterministic_zone_stratified
+  preserve_curve_endpoints: true
+  posterior_query_fraction: 1.0
+  nf_query_fraction: 1.0
+calibration:
+  starts: 8
+  max_nfev: 800
+  require_success: false
+gp:
+  posterior_kind: latent
+  sampling_mode: online_gp
+  independent_curves: 9
+  starts: 5
+  iterations: 250
+distillation:
+  iterations: 20000
+  function_samples: 512
+  normalization_samples: 32768
+  checkpoint_parameter_samples: 8192
+  checkpoint_interval: 1000
+  print_interval: 100
+  critics: 9
+  flow_layers: 4
+sobol:
+  base_samples: 4096
+  lower_quantile: 0.10
+  upper_quantile: 0.90
+  threshold: 0.002
+runtime:
+  device: cuda
+  dtype: float64
+  cuda_compile: true
+seed_policy:
+  root_base: 1729
+  observation_base: 42000
+  calibration_base: 1
+  calibration_stride: 0
+  gp_base: 52000
+  nf_base: 1729

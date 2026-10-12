@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        ca-certificates \
+        git \
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+        wget
+    python3 -m pip install --no-cache-dir "pip==23.3.2" "setuptools==68.2.2"
+    python3 -m pip install --no-cache-dir \
+        "numpy==1.26.4" \
+        "scipy==1.11.4" \
+        "PyYAML==6.0.1" \
+        "matplotlib==3.8.4" \
+        "SALib==1.4.7" \
+        "gpytorch==1.11" \
+        "normflows==1.7.3" \
+        "pytest==7.4.4"
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export LC_ALL=C
+    export PYTHONUNBUFFERED=1
+    export PATH=/opt/conda/bin:$PATH
+
+%runscript
+    exec python3 "$@"
+
+%labels
+    Author a.potnis@tu-braunschweig.de
+    License GPL-3.0

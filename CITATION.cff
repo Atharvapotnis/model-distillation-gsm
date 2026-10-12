@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper and the archived software release."
+type: software
+title: "Model Distillation for Incompressible Generalized Standard Materials"
+version: 0.1.0
+authors:
+  - given-names: Atharva
+    family-names: Potnis
+    email: a.potnis@tu-braunschweig.de
+    affiliation: Technische Universität Braunschweig
+  - given-names: Jorge-Humberto
+    family-names: Urrea-Quintero
+    email: jorge.urrea-quintero@tu-braunschweig.de
+    affiliation: Technische Universität Braunschweig
+  - given-names: David
+    family-names: Anton
+    email: d.anton@tu-braunschweig.de
+    affiliation: Technische Universität Braunschweig
+  - given-names: Henning
+    family-names: Wessels
+    email: h.wessels@tu-braunschweig.de
+    affiliation: Technische Universität Braunschweig
+license: GPL-3.0-only
+keywords:
+  - uncertainty quantification
+  - model discovery
+  - model distillation
+  - generalized standard materials
+  - normalizing flows
+  - Gaussian processes
+abstract: >-
+  Research software accompanying Statistical model distillation for discovery
+  of inelastic constitutive models with quantified uncertainty.
+preferred-citation:
+  type: article
+  title: "Statistical model distillation for discovery of inelastic constitutive models with quantified uncertainty"
+  authors:
+    - given-names: Atharva
+      family-names: Potnis
+    - given-names: Jorge-Humberto
+      family-names: Urrea-Quintero
+    - given-names: David
+      family-names: Anton
+    - given-names: Henning
+      family-names: Wessels

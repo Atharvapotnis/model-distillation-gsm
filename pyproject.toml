@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools==68.2.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-distillation-gsm"
+version = "0.1.0"
+description = "Reproducible model distillation and discovery for incompressible generalized standard materials"
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+authors = [
+  {name = "Atharva Potnis", email = "a.potnis@tu-braunschweig.de"},
+  {name = "Jorge-Humberto Urrea-Quintero", email = "jorge.urrea-quintero@tu-braunschweig.de"},
+  {name = "David Anton", email = "d.anton@tu-braunschweig.de"},
+  {name = "Henning Wessels", email = "h.wessels@tu-braunschweig.de"},
+]
+license = {file = "LICENSE"}
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Scientific/Engineering",
+]
+
+dependencies = ["numpy==1.26.4", "scipy==1.11.4", "PyYAML==6.0.1"]
+
+[project.optional-dependencies]
+test = ["pytest==7.4.4"]
+torch = ["torch==2.1.0"]
+distillation = ["torch==2.1.0", "gpytorch==1.11", "normflows==1.7.3"]
+full = ["torch==2.1.0", "gpytorch==1.11", "normflows==1.7.3", "SALib==1.4.7", "matplotlib==3.8.4"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

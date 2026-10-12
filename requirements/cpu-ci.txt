@@ -1,0 +1,10 @@
+# Exact CPU CI environment. Install torch==2.1.0 from the PyTorch CPU index
+# before installing this file (see .github/workflows/ci.yml).
+numpy==1.26.4
+scipy==1.11.4
+PyYAML==6.0.1
+matplotlib==3.8.4
+SALib==1.4.7
+gpytorch==1.11
+normflows==1.7.3
+pytest==7.4.4

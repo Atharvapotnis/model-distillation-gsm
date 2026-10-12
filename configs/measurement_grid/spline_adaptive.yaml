@@ -1,0 +1,42 @@
+schema_version: 1
+name: spline_adaptive
+
+integration_grid:
+  construction: strain_event_aware_two_rate
+  history_intervals: 200
+  characteristic_change_intervals: 20
+  hold_dt_factor: 10.0
+  minimum_hold_intervals: 4
+  retain_all_phase_boundaries: true
+
+observations:
+  relative_noise_stddev: 0.05
+  noise_floor_fraction_of_peak: 0.01
+
+smoothing:
+  method: noise_weighted_cubic_smoothing_spline
+  smoothing_factor: 1.1
+  gradient_change_moving_average_window: 3
+  score_scale_quantile: 0.95
+  use_for_gradient_score: true
+  use_for_adaptive_allocation: true
+
+allocation:
+  fixed_point_budget: false
+  zone_inputs: [normalized_gradient_change_score, physical_duration]
+  low_zone_quantile: 0.60
+  high_zone_quantile: 0.85
+  score_weight: 0.20
+  duration_power: 1.0
+  low_zone_relative_duration: true
+  high_zone_score_bias_power: 2.0
+  high_zone_score_bias_floor: 0.05
+  retain_zone_boundaries: true
+  high_zone_interpolation_tolerance: 0.005
+
+gp_partition:
+  observation_fraction: 0.70
+  strategy: deterministic_zone_stratified
+  preserve_curve_endpoints: true
+  posterior_query_fraction: 1.0
+  nf_query_fraction: 1.0

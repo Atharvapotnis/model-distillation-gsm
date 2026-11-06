@@ -17,6 +17,18 @@ def test_default_checkpoint_interval():
     assert DistillationConfig().checkpoint_interval==1000
 
 
+def test_normalization_uses_only_absolute_standard_deviation_floor():
+    torch=pytest.importorskip("torch")
+    from types import SimpleNamespace
+    from model_distillation_gsm.distillation.training import _normalization
+    class Target:
+        def draw_torch(self,*,samples,iteration,device,dtype):
+            return torch.tensor([[1e12,4.],[1e12+2.,4.]],device=device,dtype=dtype)
+    mean,std=_normalization(Target(),SimpleNamespace(normalization_samples=2),torch.device("cpu"),torch.float64)
+    assert torch.equal(mean,torch.tensor([1e12+1.,4.],dtype=torch.float64))
+    assert torch.equal(std,torch.tensor([1.,1e-12],dtype=torch.float64))
+
+
 def test_batched_evaluator_matches_numpy_reference():
     torch=pytest.importorskip("torch")
     from model_distillation_gsm.distillation import BatchedVEVPEvaluator

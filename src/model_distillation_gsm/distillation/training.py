@@ -33,7 +33,7 @@ def _gradient_penalty(critic, real, fake):
 def _normalization(target_sampler, config, device, dtype):
     import torch
     draws=target_sampler.draw_torch(samples=config.normalization_samples,iteration=-1,device=device,dtype=dtype)
-    mean=draws.mean(0); std=draws.std(0,unbiased=False); floor=torch.maximum(1e-6*draws.abs().mean(0),torch.full_like(std,1e-12)); return mean,torch.maximum(std,floor)
+    mean=draws.mean(0); std=draws.std(0,unbiased=False); return mean,torch.clamp_min(std,1e-12)
 
 
 def _save_checkpoint(path, *, iteration, flow, critics, flow_optimizer, critic_optimizer, flow_scheduler, critic_scheduler, history, config, parameter_samples):

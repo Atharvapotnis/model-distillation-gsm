@@ -31,12 +31,21 @@ viscoelastoviscoplastic (VEVP) material models.
 
 <p align="center">
   <em>
-    Schematic illustration of model distillation in response space.
-    Measurements inform the target response density
-    <i>p</i>(<b>f</b> | <i>D</i>); samples from the material-parameter density
-    <i>p</i><sub>κ</sub> are propagated through the deterministic constitutive
-    map to form <i>p</i><sub>M</sub>(<b>f</b>), which is matched to the target
-    through the response-space distance 𝔇.
+    Visualization of model distillation in response space. For illustration,
+    one representative stress component is shown as the step response of a
+    non-oscillatory damped system with a single peak and monotonic setting.
+    Panel (a) shows the noisy measured stress data <b>d</b><sub>f</sub> and the
+    corresponding conditional response density <i>p</i>(<b>f</b> | 𝒟) inferred
+    from the data, shown by its mean and uncertainty band. Panel (b) shows a
+    schematic representation of the multidimensional material parameter density
+    <i>p</i><sub>κ</sub>(<b>κ</b>; <b>θ</b><sub>NF</sub>) through a representative
+    two-dimensional projection. In panel (c), propagation of the material
+    parameter density through the deterministic parameter-to-response map
+    <b>T</b><sub>M</sub> induces the response density
+    (<b>T</b><sub>M</sub>)<sub>♯<i>p</i><sub>κ</sub></sub>(<b>f</b>).
+    The discrepancy 𝔇 between this induced density and the target response
+    density is minimized by updating <b>θ</b><sub>NF</sub>, as indicated by the
+    feedback arrow.
   </em>
 </p>
 

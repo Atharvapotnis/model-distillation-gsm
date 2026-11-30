@@ -4,10 +4,10 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:a100_80gb:1
+# Site-specific scheduler hint used on the authors' cluster.
 #SBATCH --comment=force_cpus
-# TorchInductor must lower the complete fixed integration histories for all
-# nine curves.  Two compile workers and a two-hour limit proved insufficient
-# on job 173563 (Slurm TIMEOUT, with no Python/CUDA exception).
+# Allow sufficient CPU resources and time for TorchInductor compilation
+# of the nine mechanical test histories.
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=08:00:00

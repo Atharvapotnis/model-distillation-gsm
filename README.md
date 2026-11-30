@@ -90,6 +90,11 @@ CONTAINER_BUILD_ARGS=--fakeroot bash scripts/build_container.sh
 
 ### Run the reference experiment
 
+The supplied Slurm scripts use settings from the authors' cluster: partition
+`iam`, QoS `normal`, and GPU type `a100_80gb`. Adjust the partition, QoS, GPU
+request, and resource limits for your cluster. The `force_cpus` scheduler
+comment is site-specific.
+
 From the repository root, run the CUDA compilation and checkpoint-resume check,
 then submit the VEVP benchmark:
 

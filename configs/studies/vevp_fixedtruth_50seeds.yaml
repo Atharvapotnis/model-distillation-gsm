@@ -5,7 +5,6 @@ truth_class: VEVP
 candidate_class: VEVP
 trials: 50
 workers: 4
-run_sobol: false
 measurement_grid:
   selector: spline_adaptive
   config: ../measurement_grid/spline_adaptive.yaml
@@ -26,6 +25,7 @@ gp:
   starts: 5
   iterations: 250
 distillation:
+  reciprocal_parameters: false
   iterations: 20000
   function_samples: 512
   normalization_samples: 32768
@@ -34,6 +34,11 @@ distillation:
   print_interval: 100
   critics: 9
   flow_layers: 4
+sobol:
+  base_samples: 4096
+  lower_quantile: 0.10
+  upper_quantile: 0.90
+  threshold: 0.002
 runtime:
   device: cuda
   dtype: float64

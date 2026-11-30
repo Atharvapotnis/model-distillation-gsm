@@ -31,6 +31,7 @@ gp:
   posterior: latent
   sampling: online_fresh_each_iteration
 distillation:
+  reciprocal_parameters: false
   iterations: 20000
   function_samples: 512
   critics: 9

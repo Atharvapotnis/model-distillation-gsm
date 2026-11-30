@@ -25,8 +25,11 @@ class DistillationConfig:
     seed: int = 1729
     device: str = "cuda"
     dtype: str = "float64"
+    reciprocal_parameters: bool = False
 
     def __post_init__(self):
+        if not isinstance(self.reciprocal_parameters, bool):
+            raise ValueError("reciprocal_parameters must be a boolean")
         counts=(self.iterations,self.function_samples,self.flow_layers,self.critic_layers,self.critic_steps,self.normalization_samples,self.checkpoint_interval,self.checkpoint_parameter_samples)
         if min(counts)<1 or min(self.gradient_penalty,self.learning_rate_flow,self.learning_rate_critic,self.flow_lr_decay,self.critic_lr_decay)<=0: raise ValueError("Distillation counts and rates must be positive")
         if self.dtype not in {"float32","float64"}: raise ValueError("dtype must be float32 or float64")

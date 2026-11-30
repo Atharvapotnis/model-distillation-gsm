@@ -40,7 +40,7 @@ def build_fixed_truth_design(
     worker_count: int,
     seed_policy: SeedPolicy = SeedPolicy(),
     candidate_class: str | None = None,
-    run_sobol: bool = False,
+    run_sobol: bool = True,
 ) -> dict[str, object]:
     """Build a fixed-truth repeated-calibration design without running it."""
     if not study_name.strip():

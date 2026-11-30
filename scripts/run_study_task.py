@@ -77,6 +77,9 @@ def _pipeline_command(
         )
         runtime.update(device="cpu", dtype="float64", cuda_compile=False)
     iterations = int(distillation.get("iterations", 20_000))
+    reciprocal = distillation.get("reciprocal_parameters", False)
+    if not isinstance(reciprocal, bool):
+        raise ValueError("distillation.reciprocal_parameters must be a boolean")
     command = [
         sys.executable,
         str(package / "scripts" / "run_full_pipeline.py"),
@@ -101,6 +104,7 @@ def _pipeline_command(
         "--print-interval", str(distillation.get("print_interval", 100)),
         "--device", str(runtime.get("device", "cuda")),
         "--dtype", str(runtime.get("dtype", "float64")),
+        "--reciprocal-parameters" if reciprocal else "--no-reciprocal-parameters",
     ]
     if bool(runtime.get("cuda_compile", True)) and not smoke:
         command.append("--cuda-compile")
@@ -117,6 +121,11 @@ def _run_pipeline(
     config: dict[str, object], smoke: bool,
 ) -> None:
     if _complete(run_dir):
+        manifest = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
+        recorded = manifest["configuration"]["effective"]["distillation"].get("reciprocal_parameters", True)
+        requested = dict(config.get("distillation", {})).get("reciprocal_parameters", False)
+        if recorded != requested:
+            raise RuntimeError("Completed run has a different reciprocal_parameters setting; use a new study directory")
         print(f"[STUDY TASK] already complete: {run_dir}", flush=True)
         return
     run_dir.mkdir(parents=True, exist_ok=True)

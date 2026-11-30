@@ -51,7 +51,7 @@ def train_distillation(*, target_sampler, evaluator, output_dir: Path, config: D
     device=torch.device(config.device); dtype=torch.float32 if config.dtype=="float32" else torch.float64; torch.manual_seed(config.seed)
     if device.type=="cuda": torch.cuda.manual_seed_all(config.seed)
     parameter_names=tuple(evaluator.parameter_names)
-    signs=np.asarray([-1. if name in {"g_mw_0","sigma_y"} else 1. for name in parameter_names])
+    signs=np.asarray([-1. if config.reciprocal_parameters and name in {"g_mw_0","sigma_y"} else 1. for name in parameter_names])
     flow=build_parameter_flow(dimension=len(parameter_names),layers=config.flow_layers,width_factor=config.flow_hidden_width_factor,latent_signs=signs,device=device,dtype=dtype)
     critics=build_critics(evaluator.curve_sizes,layers=config.critic_layers,width_factor=config.critic_hidden_width_factor,device=device,dtype=dtype)
     flow_optimizer=torch.optim.RMSprop(flow.parameters(),lr=config.learning_rate_flow)
@@ -64,6 +64,9 @@ def train_distillation(*, target_sampler, evaluator, output_dir: Path, config: D
         checkpoint_dir=Path(resume_from); payload=torch.load(checkpoint_dir/"training_state.pt",map_location=device); summary=json.loads((checkpoint_dir/"checkpoint.json").read_text(encoding="utf-8"))
         if summary.get("optimizer_contract") != OPTIMIZER_CONTRACT:
             raise RuntimeError("Cannot resume checkpoint: optimizer contract is not RMSprop(flow)/AdamW(critics)")
+        # Check before loading: the saved signs buffer would overwrite the requested map.
+        if summary["config"].get("reciprocal_parameters", True) != config.reciprocal_parameters:
+            raise RuntimeError("Cannot resume checkpoint with a different reciprocal_parameters setting; start a new run")
         flow.load_state_dict(payload["flow"]); critics.load_state_dict(payload["critics"]); flow_optimizer.load_state_dict(payload["flow_optimizer"]); critic_optimizer.load_state_dict(payload["critic_optimizer"]); flow_scheduler.load_state_dict(payload["flow_scheduler"]); critic_scheduler.load_state_dict(payload["critic_scheduler"]); history={key:list(value) for key,value in summary["history"].items()}; start_iteration=int(payload["iteration"])+1; torch.set_rng_state(payload["torch_rng_state"].cpu());
         if device.type=="cuda" and payload.get("cuda_rng_state") is not None:
             # ``map_location=device`` also moves serialized RNG byte tensors.
@@ -88,6 +91,6 @@ def train_distillation(*, target_sampler, evaluator, output_dir: Path, config: D
         if iteration%config.checkpoint_interval==0 or iteration==config.iterations:
             with torch.no_grad(): samples=flow.sample(config.checkpoint_parameter_samples).detach().cpu().numpy()
             _save_checkpoint(output_dir/"checkpoints"/f"iteration_{iteration:08d}",iteration=iteration,flow=flow,critics=critics,flow_optimizer=flow_optimizer,critic_optimizer=critic_optimizer,flow_scheduler=flow_scheduler,critic_scheduler=critic_scheduler,history=history,config=config,parameter_samples=samples)
-    manifest={"completed_iterations":config.iterations,"resumed_from":str(resume_from) if resume_from is not None else None,"target_sampling_contract":target_sampler.contract,"parameter_names":list(parameter_names),"curve_sizes":list(evaluator.curve_sizes),"normalization":"pointwise_std" if config.pointwise_normalization else "none","curve_aggregation":"equal_multi_critic","optimizer_contract":OPTIMIZER_CONTRACT,"checkpoint_interval":config.checkpoint_interval}
+    manifest={"completed_iterations":config.iterations,"resumed_from":str(resume_from) if resume_from is not None else None,"target_sampling_contract":target_sampler.contract,"parameter_names":list(parameter_names),"curve_sizes":list(evaluator.curve_sizes),"reciprocal_parameters":config.reciprocal_parameters,"normalization":"pointwise_std" if config.pointwise_normalization else "none","curve_aggregation":"equal_multi_critic","optimizer_contract":OPTIMIZER_CONTRACT,"checkpoint_interval":config.checkpoint_interval}
     (output_dir/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     return flow,critics,history

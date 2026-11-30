@@ -74,6 +74,8 @@ def load_production_config(path: Path) -> dict[str, Any]:
     if int(cfg.get("schema_version", -1)) != 1:
         raise ValueError("Production configuration requires schema_version: 1")
     gp, dist, runtime = cfg["gp"], cfg["distillation"], cfg["runtime"]
+    if not isinstance(dist.get("reciprocal_parameters", False), bool):
+        raise ValueError("distillation.reciprocal_parameters must be a boolean")
     fixed = {
         "calibration.candidate": (cfg["calibration"]["candidate"], "full_positive_VEVP"),
         "gp.curves": (gp["curves"], 9), "gp.mean": (gp["mean"], "zero"),

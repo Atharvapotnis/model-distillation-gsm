@@ -46,7 +46,7 @@ def _build(config: dict[str, object], workers: int) -> dict[str, object]:
             truth_class=str(config["truth_class"]),
             trial_count=int(config["trials"]),
             candidate_class=str(config.get("candidate_class", config["truth_class"])),
-            run_sobol=bool(config.get("run_sobol", False)),
+            run_sobol=bool(config.get("run_sobol", True)),
         )
     if kind == "model_discovery_full_sobol_reduced":
         return build_model_discovery_design(

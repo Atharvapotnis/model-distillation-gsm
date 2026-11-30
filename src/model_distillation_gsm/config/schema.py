@@ -144,8 +144,11 @@ class DistillationConfig:
     critic_optimizer: str = "AdamW"
     critic_learning_rate: float = 1.0e-4
     critic_betas: tuple[float, float] = (0.0, 0.9)
+    reciprocal_parameters: bool = False
 
     def __post_init__(self) -> None:
+        if not isinstance(self.reciprocal_parameters, bool):
+            raise ValueError("reciprocal_parameters must be a boolean")
         if min(self.iterations, self.batch_size, self.critics, self.flow_layers) < 1:
             raise ValueError("Distillation counts must be positive")
         if self.flow_optimizer != "RMSprop" or self.critic_optimizer != "AdamW":

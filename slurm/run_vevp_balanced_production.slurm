@@ -19,6 +19,14 @@ CONTAINER="${CONTAINER:-$PACKAGE_DIR/model_distillation_gsm.sif}"
 RUN_TAG="${RUN_TAG:-vevp_balanced_online_f3_f64_20k_seed1729_optcorrect_v2}"
 TRUTH_CLASS="${TRUTH_CLASS:-VEVP}"
 CANDIDATE_CLASS="${CANDIDATE_CLASS:-VEVP}"
+# An unset override preserves the production YAML setting.
+RECIPROCAL_ARGS=()
+case "${RECIPROCAL_PARAMETERS:-}" in
+  "") ;;
+  true) RECIPROCAL_ARGS=(--reciprocal-parameters) ;;
+  false) RECIPROCAL_ARGS=(--no-reciprocal-parameters) ;;
+  *) echo "[ERROR] RECIPROCAL_PARAMETERS must be true or false" >&2; exit 2 ;;
+esac
 OUTPUT_DIR="$PACKAGE_DIR/results/production/$RUN_TAG"
 CACHE_ROOT="$PACKAGE_DIR/.runtime_cache/$RUN_TAG"
 CONTAINER_CACHE_ROOT="/workspace/.runtime_cache/$RUN_TAG"
@@ -59,12 +67,14 @@ else
 fi
 echo "[PRODUCTION] host=$(hostname) gpu=${CUDA_VISIBLE_DEVICES:-unset} truth=$TRUTH_CLASS candidate=$CANDIDATE_CLASS output=$OUTPUT_DIR"
 echo "[PRODUCTION] online latent GP, 9 critics, batch=512, RMSprop/AdamW, float64 compiled CUDA"
+echo "[PRODUCTION] reciprocal_parameters=${RECIPROCAL_PARAMETERS:-from production YAML}"
 
 srun "$RUNTIME" exec --cleanenv --nv --no-home --bind "$PACKAGE_DIR:/workspace" "$CONTAINER" bash -lc \
   "cd /workspace && export PYTHONPATH=/workspace/src && bash scripts/run_with_cuda_inductor.sh python3 scripts/run_full_pipeline.py \
   --config /workspace/configs/production/vevp_balanced_reference.yaml \
   --truth-class '$TRUTH_CLASS' \
   --candidate-class '$CANDIDATE_CLASS' \
+  ${RECIPROCAL_ARGS[*]} \
   --output-dir '/workspace/results/production/$RUN_TAG' \
   ${RESUME_ARGS[*]}"
 

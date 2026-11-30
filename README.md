@@ -45,7 +45,7 @@ viscoelastoviscoplastic (VEVP) material models.
 | Component | Implementation |
 |---|---|
 | Constitutive library | E, VE, EVP, VEEP, and VEVP generalized standard materials |
-| Measurements | Nine T1--T5 protocol curves with heteroscedastic noise |
+| Measurements | Nine T1--T9 test curves with heteroscedastic noise |
 | Grid selection | Spline-based, gradient-zone adaptive measurement grids |
 | Mechanics features | Positive full-VEVP calibration and four F3 coordinates |
 | Response uncertainty | Nine independent exact ARD-RBF Gaussian processes |
@@ -109,7 +109,7 @@ sbatch slurm/run_vevp_balanced_production.slurm
 
 Each experiment follows six stages:
 
-1. Construct the nine T1--T5 strain protocols on event-aware integration grids.
+1. Construct the nine T1--T9 strain histories on event-aware integration grids.
 2. Generate independent heteroscedastic noisy stress observations and select
    the measurement grid with the spline-based gradient-zone method.
 3. Calibrate a positive full-VEVP model and extract the four F3 coordinates.
@@ -119,6 +119,11 @@ Each experiment follows six stages:
    a normalizing flow and one critic per protocol curve.
 6. Rank parameters using total-order Sobol indices aggregated first over
    physical time and then equally across curves.
+
+The paper labels the individual tests T1--T9. T5--T9 are the five independent
+ramp-hold tests with ramp durations of 0.05, 0.20, 0.75, 3, and 12 seconds,
+respectively. In the code and output files, these retain their existing
+`T5_virgin_R1_*` through `T5_virgin_R5_*` keys; T1--T4 keep the same labels.
 
 ### Measurement-grid contract
 
@@ -178,6 +183,31 @@ Production defaults are float64 CUDA, strict TorchInductor compilation, 20,000
 NF iterations, 512 fresh GP paths per iteration, pointwise measurement
 normalization, equal weighting of the nine critics, RMSprop for the NF, AdamW
 for the critics, and checkpoints every 1,000 iterations.
+
+The final NF map defaults to `exp(z)` for every active parameter. The checked-in
+production and study YAML files also set `reciprocal_parameters: false`.
+`--reciprocal-parameters` explicitly enables `exp(-z)` for yield stress `sigma_y`
+and Maxwell relaxation time `g_mw_0`, including when overriding a YAML file.
+`--no-reciprocal-parameters` explicitly disables it. The same choice is available
+through `distillation.reciprocal_parameters` in production and study YAML files.
+Both settings keep the physical parameters positive.
+The setting is recorded in the effective run configuration and checkpoint
+configuration. Existing checkpoints without this field use the original
+reciprocal map; resuming with a different setting is rejected. Use a new
+output directory (and a new `RUN_TAG` for the production Slurm launcher) when
+comparing the two settings.
+
+To submit a VEVP experiment with the reciprocal map disabled using the existing
+Slurm launcher, run from the repository root:
+
+```bash
+sbatch --export=ALL,TRUTH_CLASS=VEVP,CANDIDATE_CLASS=VEVP,RECIPROCAL_PARAMETERS=false,RUN_TAG=vevp_reciprocal_off_seed1729 \
+  slurm/run_vevp_balanced_production.slurm
+```
+
+The override applies to both `sigma_y` and `g_mw_0`. An unset
+`RECIPROCAL_PARAMETERS` uses the YAML setting. Use a distinct `RUN_TAG` for each
+experiment; the launcher automatically resumes checkpoints under that tag.
 
 ### 4. Sobol analysis
 
@@ -307,7 +337,7 @@ true peak stress, peak-normalized RMSE, $R^2$, and 95% coverage.
 | Path | Purpose |
 |---|---|
 | `src/model_distillation_gsm/mechanics/` | Incompressible constitutive solvers |
-| `src/model_distillation_gsm/protocols/` | T1--T5 protocols and integration grids |
+| `src/model_distillation_gsm/protocols/` | T1--T9 strain histories and integration grids |
 | `src/model_distillation_gsm/data/` | Observation noise and measurement-grid selection |
 | `src/model_distillation_gsm/calibration/` | Positive full-VEVP deterministic calibration |
 | `src/model_distillation_gsm/features/` | F3 feature construction |

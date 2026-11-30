@@ -35,6 +35,7 @@ gp:
   starts: 5
   iterations: 250
 distillation:
+  reciprocal_parameters: false
   iterations: 20000
   function_samples: 512
   normalization_samples: 32768

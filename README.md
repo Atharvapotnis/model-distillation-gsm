@@ -43,7 +43,7 @@ viscoelastoviscoplastic (VEVP) material models.
     parameter density through the deterministic parameter-to-response map
     <b>T</b><sub>M</sub> induces the response density
     (<b>T</b><sub>M</sub>)<sub>♯<i>p</i><sub>κ</sub></sub>(<b>f</b>).
-    The discrepancy 𝔇 between this induced density and the target response
+    The distance 𝔇 between this induced density and the target response
     density is minimized by updating <b>θ</b><sub>NF</sub>, as indicated by the
     feedback arrow.
   </em>

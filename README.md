@@ -131,8 +131,7 @@ Each experiment follows six stages:
 
 The paper labels the individual tests T1--T9. T5--T9 are the five independent
 ramp-hold tests with ramp durations of 0.05, 0.20, 0.75, 3, and 12 seconds,
-respectively. In the code and output files, these retain their existing
-`T5_virgin_R1_*` through `T5_virgin_R5_*` keys; T1--T4 keep the same labels.
+respectively.
 
 ### Measurement-grid contract
 
@@ -193,31 +192,6 @@ NF iterations, 512 fresh GP paths per iteration, pointwise measurement
 normalization, equal weighting of the nine critics, RMSprop for the NF, AdamW
 for the critics, and checkpoints every 1,000 iterations.
 
-The final NF map defaults to `exp(z)` for every active parameter. The checked-in
-production and study YAML files also set `reciprocal_parameters: false`.
-`--reciprocal-parameters` explicitly enables `exp(-z)` for yield stress `sigma_y`
-and Maxwell relaxation time `g_mw_0`, including when overriding a YAML file.
-`--no-reciprocal-parameters` explicitly disables it. The same choice is available
-through `distillation.reciprocal_parameters` in production and study YAML files.
-Both settings keep the physical parameters positive.
-The setting is recorded in the effective run configuration and checkpoint
-configuration. Existing checkpoints without this field use the original
-reciprocal map; resuming with a different setting is rejected. Use a new
-output directory (and a new `RUN_TAG` for the production Slurm launcher) when
-comparing the two settings.
-
-To submit a VEVP experiment with the reciprocal map disabled using the existing
-Slurm launcher, run from the repository root:
-
-```bash
-sbatch --export=ALL,TRUTH_CLASS=VEVP,CANDIDATE_CLASS=VEVP,RECIPROCAL_PARAMETERS=false,RUN_TAG=vevp_reciprocal_off_seed1729 \
-  slurm/run_vevp_balanced_production.slurm
-```
-
-The override applies to both `sigma_y` and `g_mw_0`. An unset
-`RECIPROCAL_PARAMETERS` uses the YAML setting. Use a distinct `RUN_TAG` for each
-experiment; the launcher automatically resumes checkpoints under that tag.
-
 ### 4. Sobol analysis
 
 ```bash
@@ -250,7 +224,6 @@ inclusion at 15, 100, 120, and 300 seconds.
 | EVP | `G`, `sigma_y`, `H_kin`, `eta_p` |
 | VEEP | `G`, `G_mw_0`, `g_mw_0`, `sigma_y`, `H_iso` |
 | VEVP | all seven parameters |
-| VEVP_NO_ETA | full VEVP without `eta_p` |
 
 The deterministic F3 stage always calibrates the full positive VEVP model.
 The candidate selection controls the parameter space distilled by the NF and

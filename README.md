@@ -5,6 +5,7 @@
   <img src="https://img.shields.io/badge/Python-3.10-3776AB.svg?logo=python&amp;logoColor=white" alt="Python 3.10">
   <img src="https://img.shields.io/badge/CUDA-float64-76B900.svg?logo=nvidia&amp;logoColor=white" alt="CUDA float64">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="GPL-3.0 license"></a>
+  <a href="https://doi.org/10.5281/zenodo.24712443"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24712443.svg" alt="Zenodo DOI"></a>
 </p>
 
 <p align="center">
@@ -334,8 +335,29 @@ designs. GitHub Actions also validates the launchers and study configurations.
 ## Citation
 
 If this software contributes to published work, please cite the accompanying
-paper. Machine-readable author and citation metadata are provided in
-[`CITATION.cff`](CITATION.cff).
+paper and the archived software version used for your results.
+
+**Paper:** A. Potnis, J.-H. Urrea-Quintero, D. Anton, and H. Wessels.
+*Statistical model distillation for discovery of inelastic constitutive models
+with quantified uncertainty*.
+
+**Software (v1.0.0):**
+
+```bibtex
+@misc{potnis_UQInModelDiscoveryGSM_2026,
+  author       = {Potnis, Atharva},
+  title        = {{UQInModelDiscovery\_GSM}: Statistical Model Distillation for Inelastic Constitutive Model Discovery with Quantified Uncertainty},
+  year         = {2026},
+  version      = {v1.0.0},
+  howpublished = {Zenodo},
+  doi          = {10.5281/zenodo.24712444},
+  note         = {Code available from \url{https://github.com/Atharvapotnis/UQInModelDiscovery_GSM.git}},
+}
+```
+
+The badge above links to the archive across all versions. The citation identifies
+v1.0.0 specifically. Machine-readable software metadata and the preferred paper
+citation are provided in [`CITATION.cff`](CITATION.cff).
 
 ## License
 
